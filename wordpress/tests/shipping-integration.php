@@ -5,7 +5,7 @@ if ( 'bcrm_validation_' !== $wpdb->prefix || 'local' !== wp_get_environment_type
 add_filter( 'pre_wp_mail', '__return_false', PHP_INT_MAX );
 $shipping_checks = 0; $shipping_ids = array(); $shipping_product_id = 0; $shipping_saved_user = get_current_user_id();
 $shipping_options = array();
-foreach ( array( 'bcrm_iziship_last_sync', 'bcrm_iziship_external_updates', 'bcrm_shipping_events_last_received' ) as $key ) { $shipping_options[ $key ] = get_option( $key, null ); }
+foreach ( array( 'bcrm_iziship_last_sync', 'bcrm_iziship_external_updates', 'bcrm_shipping_events_last_received', 'bcrm_settings' ) as $key ) { $shipping_options[ $key ] = get_option( $key, null ); }
 $check = static function( $ok, $label ) use ( &$shipping_checks ) { if ( ! $ok ) { throw new RuntimeException( 'FAIL: ' . $label ); } ++$shipping_checks; echo 'PASS ' . $label . "\n"; };
 $request = static function( $route, $method = 'GET', $data = null, $query = array() ) {
     $r = new WP_REST_Request( $method, '/belmains-crm/v1/' . $route ); $r->set_query_params( $query );
@@ -138,6 +138,31 @@ try {
     foreach ( $doc( $legacy_id )['parcels'] as $parcel ) { $save( $legacy_id, array( 'id' => $parcel['id'], 'archived' => true ) ); }
     ob_start(); BCRM_Tracking::email_tracking( $read( $legacy_id ), false, true, null ); $archived_email = ob_get_clean();
     $check( '' === $archived_email, 'all archived parcels stay hidden instead of leaking legacy fallback' );
+    // The logistician's connector writes the number alone, together with the completed status.
+    $check( 200 === $request( 'settings', 'POST', array( 'shipping_default_carrier' => 'chronopost' ) )->get_status() && 'Chronopost' === BCRM_Tracking::integration()['default_carrier'], 'default carrier saved and reported' );
+    $default_order = new WC_Order(); $default_order->set_status( 'processing' ); $default_id = $default_order->save(); $shipping_ids[] = $default_id;
+    $default_email = null;
+    $default_probe = static function( $order_id ) use ( &$default_email ) { ob_start(); BCRM_Tracking::email_tracking( wc_get_order( $order_id ), false, true, null ); $default_email = ob_get_clean(); };
+    add_action( 'woocommerce_order_status_completed', $default_probe, 5 );
+    $default_request = new WP_REST_Request( 'PUT', '/wc/v3/orders/' . $default_id ); $default_request->set_header( 'Content-Type', 'application/json' );
+    $default_request->set_body( wp_json_encode( array( 'status' => 'completed', 'meta_data' => array( array( 'key' => 'tracking_number', 'value' => 'QA-DEFAULT-1' ) ) ) ) );
+    try { $default_status = rest_do_request( $default_request )->get_status(); }
+    finally { remove_action( 'woocommerce_order_status_completed', $default_probe, 5 ); }
+    $check( 200 === $default_status, 'number and completed status accepted in one Woo REST write' );
+    $check( is_string( $default_email ) && str_contains( $default_email, 'Transporteur : Chronopost' ) && str_contains( $default_email, 'https://www.laposte.fr/outils/suivre-vos-envois?code=QA-DEFAULT-1' ), 'completed e-mail already carries the default carrier and its tracking link' );
+    $default_parcel = BCRM_Shipping::detail( $read( $default_id ) )['parcels'][0];
+    $check( 'chronopost' === $default_parcel['carrier_code'] && 'Chronopost' === $default_parcel['carrier'] && str_contains( $default_parcel['url'], 'code=QA-DEFAULT-1' ), 'number received alone is stored with the default carrier' );
+    $check( 'label_created' === $default_parcel['status'] && '' === $default_parcel['shipped_at'], 'default carrier never invents a dispatch' );
+    $check( 200 === $save( $default_id, array( 'id' => $default_parcel['id'], 'carrier_code' => 'colissimo' ) )->get_status() && 'colissimo' === $doc( $default_id )['parcels'][0]['carrier_code'], 'default carrier stays editable on the parcel' );
+    foreach ( array( 'unregistered', 'other', array( 'chronopost' ), 3 ) as $i => $invalid ) {
+        $check( 400 === $request( 'settings', 'POST', array( 'shipping_default_carrier' => $invalid ) )->get_status() && 'chronopost' === BCRM_App::settings()['shipping_default_carrier'], 'invalid default carrier rejected ' . $i );
+    }
+    $check( 200 === $request( 'settings', 'POST', array( 'shipping_default_carrier' => '' ) )->get_status() && null === BCRM_Tracking::integration()['default_carrier'], 'default carrier can be switched off' );
+    $bare_order = new WC_Order(); $bare_order->set_status( 'processing' ); $bare_id = $bare_order->save(); $shipping_ids[] = $bare_id;
+    $bare_request = new WP_REST_Request( 'PUT', '/wc/v3/orders/' . $bare_id ); $bare_request->set_header( 'Content-Type', 'application/json' );
+    $bare_request->set_body( wp_json_encode( array( 'meta_data' => array( array( 'key' => 'tracking_number', 'value' => 'QA-DEFAULT-2' ) ) ) ) ); rest_do_request( $bare_request );
+    $bare_parcel = BCRM_Shipping::detail( $read( $bare_id ) )['parcels'][0];
+    $check( 'other' === $bare_parcel['carrier_code'] && '' === $bare_parcel['carrier'] && '' === $bare_parcel['url'], 'without a default no carrier or link is invented' );
     $fixture = BCRM_Commerce::order( $id );
     file_put_contents( dirname( ABSPATH ) . '/shipping-ui-fixture.json', wp_json_encode( $fixture, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE ) );
     echo $shipping_checks . " shipping integration checks passed\n";

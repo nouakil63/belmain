@@ -8,6 +8,12 @@ Les états sont `pending`, `label_created` (numéro reçu, sans preuve d’expé
 
 Chronopost, Colissimo et La Poste utilisent [l’outil officiel de suivi La Poste](https://www.laposte.fr/conseils-pratiques/suivre-une-lettre-un-colissimo-un-envoi-express). Les autres transporteurs acceptent une URL HTTPS publique fournie. Le système ouvre ces liens ; il ne copie pas leurs données.
 
+## Transporteur par défaut (0.5.2)
+
+Le connecteur du logisticien écrit `tracking_number` sans transporteur. Sans transporteur, aucun lien de suivi n’est proposé au client. Le réglage `shipping_default_carrier` (**Connexions → Transporteur par défaut des numéros reçus**) attribue donc ces numéros à un transporteur : `chronopost` par défaut, ou `colissimo`, `laposte`, `mondial_relay`, `dpd`, `dhl`, `ups`, `gls`, ou vide pour « Aucun ». Il s’applique dès la lecture de la métadonnée, donc aussi à l’e-mail « Commande terminée » envoyé dans la même écriture que le numéro, puis il est enregistré sur le colis.
+
+Ce réglage ne change ni l’état du colis, qui reste `label_created`, ni un colis déjà enregistré, ni une saisie manuelle. Le transporteur se corrige sur le colis si le logisticien en utilise un autre ; Chronopost et Colissimo partagent le même outil de suivi La Poste, le lien reste donc valable entre ces deux-là.
+
 ## Compatibilité avec les commandes existantes
 
 Une lecture ne déclenche aucune migration de base. Avant la première modification, le dossier reprend le suivi historique `_bcrm_tracking_*`, `tracking_number` et les éléments existants de `_wc_shipment_tracking_items`. Les anciennes métadonnées ne sont pas supprimées. Après création du dossier, les colis sont conservés dans `_bcrm_shipping_v2` avec une révision et un historique.

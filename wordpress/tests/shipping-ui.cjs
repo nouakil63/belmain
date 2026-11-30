@@ -23,7 +23,8 @@ w.URL.createObjectURL = () => 'blob:local-test'; w.URL.revokeObjectURL = () => {
 w.navigator.clipboard = { writeText: async (s) => { copies.push(s); } };
 w.open = () => ({ opener: null, document: { write: (html) => { printed = html; }, close() {} }, focus() {}, print() {} });
 w.BelmainsCRM = { api: 'https://belmains.test/wp-json/belmains-crm/v1/', nonce: 'test-only', siteName: 'Belmains test', currency: 'EUR' };
-const settings = { analytics_enabled: false, retention_days: 90, low_stock_threshold: 5, shipping_sla_days: 3 };
+const settings = { analytics_enabled: false, retention_days: 90, low_stock_threshold: 5, shipping_sla_days: 3, shipping_default_carrier: 'chronopost' };
+const integration = { method: 'tracking_number', external_updates: 0, site_public_https: true, default_carrier: 'Chronopost', carrier_choices: { '': 'Aucun — à choisir sur chaque colis', chronopost: 'Chronopost', colissimo: 'Colissimo' }, fields: [], warnings: [] };
 function list() {
   return { page: 1, pages: 1, total: fixture.shipping.parcels.length, metrics: { parcels: fixture.shipping.parcels.length, overdue: 1, returns: 1 }, statuses: fixture.shipping.statuses, carriers: fixture.shipping.carriers, warnings: [], items: fixture.shipping.parcels.map((p) => ({ order_id: fixture.id, order_number: fixture.number, customer: fixture.customer, parcel: p })) };
 }
@@ -33,7 +34,8 @@ w.fetch = async (url, options = {}) => {
   requests.push({ route, options, payload, query: Object.fromEntries(u.searchParams) });
   let data, status = 200;
   if (route === 'dashboard') data = { commerce: { metrics: {}, daily: [], warnings: [] }, audience: { enabled: false, daily: [] }, connections: {} };
-  else if (route === 'settings') data = settings;
+  else if (route === 'settings') { if (payload) Object.assign(settings, payload); data = settings; }
+  else if (route === 'integration') data = integration;
   else if (route === 'parcels') data = list();
   else if (route === `orders/${fixture.id}`) data = fixture;
   else if (route === `orders/${fixture.id}/parcels`) {
@@ -101,6 +103,13 @@ const submit = (selector) => w.document.querySelector(selector).dispatchEvent(ne
   await until(() => w.document.querySelector('[data-action="export-shipping"]'));
   click('[data-action="export-shipping"]'); await until(() => downloads.some((d) => d.name === 'colis.csv'));
   check(requests.find((r) => r.route === 'shipping-export').query.carrier === 'chronopost', 'CSV export respects current carrier filter');
+  click('[data-route="integration"]');
+  await until(() => w.document.querySelector('[data-form="settings"] [name="shipping_default_carrier"]'));
+  const defaultCarrier = w.document.querySelector('[data-form="settings"] [name="shipping_default_carrier"]');
+  check(defaultCarrier.value === 'chronopost' && defaultCarrier.options.length === 3 && w.document.body.textContent.includes('Transporteur par défaut'), 'connection screen shows the default carrier and its choices');
+  defaultCarrier.value = ''; submit('[data-form="settings"]');
+  await until(() => requests.some((r) => r.route === 'settings' && r.payload));
+  check(requests.find((r) => r.route === 'settings' && r.payload).payload.shipping_default_carrier === '', 'default carrier choice, including none, is sent with the preferences');
   check(requests.every((r) => !/notify|send|mail/.test(r.route)), 'UI tests send no external notification');
   console.log(`${checks} shipping UI checks passed (DOM simulation, no browser visual test)`);
   w.close();

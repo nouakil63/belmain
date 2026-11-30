@@ -6,6 +6,8 @@ class BCRM_App {
         return wp_parse_args( (array) get_option( 'bcrm_settings', array() ), array(
             'analytics_enabled' => true, 'retention_days' => 90, 'low_stock_threshold' => 5, 'shipping_sla_days' => 3,
             'meta_domain_verification' => '',
+            // Carrier asked of the logistician, whose connector reports the tracking number alone.
+            'shipping_default_carrier' => 'chronopost',
         ) );
     }
     /** Stored preferences plus the read-only state of the official Meta extension. */
@@ -121,6 +123,11 @@ class BCRM_App {
                     if ( ! is_numeric( $data[ $key ] ) || (int) $data[ $key ] != $data[ $key ] || $data[ $key ] < $bounds[0] || $data[ $key ] > $bounds[1] ) { return new WP_Error( 'bcrm_setting', 'Valeur invalide : ' . $key, array( 'status' => 400 ) ); }
                     $settings[ $key ] = (int) $data[ $key ];
                 }
+            }
+            if ( array_key_exists( 'shipping_default_carrier', $data ) ) {
+                $value = $data['shipping_default_carrier'];
+                if ( ! is_string( $value ) || ( '' !== $value && ! isset( BCRM_Shipping::default_carrier_choices()[ $value ] ) ) ) { return new WP_Error( 'bcrm_setting', 'Le transporteur par défaut est inconnu.', array( 'status' => 400 ) ); }
+                $settings['shipping_default_carrier'] = $value;
             }
             if ( array_key_exists( 'meta_domain_verification', $data ) ) {
                 $value = BCRM_Meta::sanitize_domain_verification( $data['meta_domain_verification'] );
