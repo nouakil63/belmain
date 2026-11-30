@@ -2,7 +2,7 @@
 
 Belmains CRM ajoute un espace de pilotage privé dans WordPress pour suivre la boutique WooCommerce, son audience consentie, ses clients et ses expéditions. Le module fonctionne sans abonnement CRM, sans bibliothèque distante et sans extension de suivi payante. Seule exception : la publicité Meta, confiée à l’extension officielle Meta for WooCommerce, que le CRM ne laisse fonctionner qu’après l’accord du visiteur. L’hébergement, les paiements, la publicité et les prestations Iziship conservent leurs propres coûts.
 
-Version 0.5.1 — WordPress 6.3 minimum, PHP 8.0 minimum. WooCommerce est nécessaire pour les commandes, clients, stocks et expéditions. Le module utilise les interfaces WooCommerce et déclare sa compatibilité avec le stockage des commandes HPOS.
+Version 0.5.2 — WordPress 6.3 minimum, PHP 8.0 minimum. WooCommerce est nécessaire pour les commandes, clients, stocks et expéditions. Le module utilise les interfaces WooCommerce et déclare sa compatibilité avec le stockage des commandes HPOS.
 
 ## Installation et premier accès
 
@@ -106,6 +106,8 @@ Le détail de commande permet d’ajouter ou modifier un colis, l’archiver et 
 
 Les compteurs couvrent les colis actifs de la période de création des commandes, avant les filtres. La liste place en premier les erreurs d’import, incidents, délais dépassés et numéros manquants. Un retard utilise la date prévue renseignée ou, à défaut, la date d’expédition plus le délai interne en jours calendaires. Ce repère ne prouve pas un incident. Le statut commercial de la commande reste distinct et visible.
 
+Le connecteur du logisticien écrit le numéro de suivi seul, sans transporteur. Un numéro reçu ainsi est attribué au **transporteur par défaut** réglé dans **Connexions** — Chronopost à l’installation —, ce qui donne au client un lien de suivi dès l’e-mail « Commande terminée », sans saisie manuelle. Le transporteur reste modifiable sur chaque colis ; une saisie manuelle n’est jamais complétée d’office, et « Aucun » rétablit le choix colis par colis.
+
 La remontée existante de **`tracking_number`** via l’API WooCommerce reste reconnue. Un nouveau numéro est conservé comme colis supplémentaire ; un numéro répété ne recrée pas le colis. La présence du numéro ne prouve pas l’expédition. « Terminée » dans WooCommerce ne prouve pas la livraison. Les états de transport sont renseignés par l’équipe ou importés au moyen du contrat facultatif décrit dans [SHIPPING.md](SHIPPING.md).
 
 Le contrat d’événements Belmains est préparé mais **aucune compatibilité native Iziship n’est annoncée sans essai**. Il faut convenir avec leur équipe des données réellement envoyées, du transporteur et de la correspondance des références. Le [guide WooCommerce d’Iziship](https://wiki.iziship.co/article/01-Votre-boutique-en-ligne/02-WooCommerce/01-guide-connexion) reste la référence pour leurs accès. Une clé dédiée lecture/écriture, transmise par un canal sécurisé, permet leur raccordement ; aucune clé n’est créée ni transmise par le CRM.
@@ -115,6 +117,8 @@ Les états reçus sont horodatés, dédoublonnés et conservés dans l’histori
 Le suivi de tous les colis actifs est ajouté aux vues de commande autorisées et aux e-mails WooCommerce existants. Notes internes, étiquettes et diagnostics techniques sont exclus des informations client. Aucune saisie de suivi ne déclenche un e-mail, un remboursement, une commande d’expédition, un achat d’étiquette, un changement de stock ou de paiement. L’interrogation automatique des transporteurs et le sélecteur de relais au paiement restent à raccorder au logisticien.
 
 ## Données privées et maintenance
+
+Hors mode `WP_DEBUG`, le module coupe l’affichage des avertissements PHP dans les pages et les réponses d’API : un avertissement imprimé avant une réponse JSON la rend illisible pour le connecteur du logisticien et révèle des chemins du serveur. La journalisation des erreurs n’est pas modifiée.
 
 L’administration et les exports nécessitent les droits de gestion de WooCommerce ou d’administration du site. Les préférences générales sont réservées aux administrateurs. Les demandes du navigateur utilisent l’authentification WordPress et son jeton de session ; les réponses privées ne sont pas mises en cache publiquement. Le seul point de collecte public accepte des événements d’audience bornés, après consentement, sans donner accès aux rapports ni aux clients.
 

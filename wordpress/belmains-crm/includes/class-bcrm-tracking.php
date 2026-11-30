@@ -63,6 +63,11 @@ final class BCRM_Tracking {
 			}
 			$source = '' !== $number ? 'imported' : '';
 		}
+		// The logistician's connector writes the number alone. Without a carrier the customer gets
+		// no tracking link, so such a number takes the configured default; a manual entry never does.
+		if ( '' !== $number && '' === $carrier && 'manual' !== $source ) {
+			$carrier = BCRM_Shipping::default_carrier();
+		}
 
 		$status = (string) $order->get_meta( '_bcrm_tracking_status', true );
 		if ( ! isset( self::STATUSES[ $status ] ) ) {
@@ -247,11 +252,14 @@ final class BCRM_Tracking {
 		$public = self::site_public_https();
 		$last_sync = get_option( 'bcrm_iziship_last_sync', '' );
 		$last_events = get_option( 'bcrm_shipping_events_last_received', '' );
+		$default_carrier = BCRM_Shipping::default_carrier();
 		$warnings = array(
 			'Configuration Iziship : choisissez la remontée du numéro dans la métadonnée tracking_number. Les notes de commande ne sont pas analysées automatiquement.',
 			'Les mises à jour comptées sont des écritures WooCommerce REST reçues sur tracking_number. Ce signal ne permet pas, à lui seul, de certifier l’identité du service émetteur.',
 			'Une commande Terminée ne prouve pas une livraison. Les événements de transport sont manuels ou reçus par un connecteur configuré ; aucun transporteur n’est interrogé automatiquement.',
-			'Le numéro de suivi est reconnu gratuitement. Choisissez le transporteur : un lien officiel La Poste est généré pour Chronopost, Colissimo et La Poste. Les autres transporteurs acceptent un lien HTTPS fourni.',
+			'' !== $default_carrier
+				? 'Le numéro de suivi reçu sans transporteur est attribué à ' . $default_carrier . ' (réglage « Transporteur par défaut ») ; il reste modifiable sur chaque colis. Un lien officiel La Poste est généré pour Chronopost, Colissimo et La Poste. Les autres transporteurs acceptent un lien HTTPS fourni.'
+				: 'Aucun transporteur par défaut n’est réglé : un numéro de suivi reçu sans transporteur n’offre aucun lien au client tant que le transporteur n’est pas choisi sur le colis. Un lien officiel La Poste est généré pour Chronopost, Colissimo et La Poste. Les autres transporteurs acceptent un lien HTTPS fourni.',
 			'Plusieurs colis et retours sont gérés par commande, avec un historique séparé. Les étiquettes doivent être créées chez votre logisticien ; leur lien peut être conservé dans le dossier privé.',
 		);
 		if ( ! function_exists( 'wc_get_order' ) ) {
@@ -271,6 +279,8 @@ final class BCRM_Tracking {
 			'external_updates' => (int) get_option( 'bcrm_iziship_external_updates', 0 ),
 			'events_last_received' => $last_events ?: null,
 			'automatic_carrier_polling' => false,
+			'default_carrier' => $default_carrier ?: null,
+			'carrier_choices' => array( '' => 'Aucun — à choisir sur chaque colis' ) + BCRM_Shipping::default_carrier_choices(),
 			'site_public_https' => $public,
 			'guide_url' => 'https://wiki.iziship.co/article/01-Votre-boutique-en-ligne/02-WooCommerce/01-guide-connexion',
 			'rest_keys_url' => admin_url( 'admin.php?page=wc-settings&tab=advanced&section=keys' ),

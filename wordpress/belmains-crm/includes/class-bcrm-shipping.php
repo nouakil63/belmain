@@ -19,6 +19,17 @@ final class BCRM_Shipping {
             'gls' => 'GLS', 'other' => 'Autre transporteur' );
     }
 
+    /** Carriers a number received without one can be attributed to. */
+    public static function default_carrier_choices() {
+        return array_diff_key( self::carriers(), array( 'other' => true ) );
+    }
+
+    /** Label of the configured default carrier, or '' when the carrier is chosen parcel by parcel. */
+    public static function default_carrier() {
+        $code = BCRM_App::settings()['shipping_default_carrier'] ?? '';
+        return is_string( $code ) ? ( self::default_carrier_choices()[ $code ] ?? '' ) : '';
+    }
+
     public static function returns_address( $carrier ) {
         // Confirmed by Iziship, ticket 782933, 14 October 2026. These are not dispatch addresses.
         $addresses = array(
