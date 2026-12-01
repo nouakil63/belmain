@@ -133,6 +133,8 @@ body.belmains-page .select2-container--default .select2-results__option--highlig
 .belmains-commerce-page .woocommerce form.checkout .belmains-order-assurances li{position:relative;padding-left:22px}
 .belmains-commerce-page .woocommerce form.checkout .belmains-order-assurances li::before{content:"";position:absolute;top:.38em;left:1px;width:11px;height:6px;border-left:2px solid var(--belmains-accent, #bf9756);border-bottom:2px solid var(--belmains-accent, #bf9756);transform:rotate(-45deg)}
 .belmains-commerce-page .woocommerce form.checkout .belmains-order-assurances a{color:inherit}
+.belmains-commerce-page .woocommerce form.checkout .belmains-order-assurances li.is-note{flex-basis:100%;padding-left:0;font-size:12px;color:var(--bc-muted)}
+.belmains-commerce-page .woocommerce form.checkout .belmains-order-assurances li.is-note::before{content:none}
 .belmains-commerce-page .woocommerce-checkout #payment{border:1px solid var(--bc-border);border-radius:20px;background:#fff;overflow:hidden}
 .belmains-commerce-page .woocommerce-checkout #payment ul.payment_methods{padding:22px;border-color:var(--bc-border);list-style:none}
 .belmains-commerce-page .woocommerce-checkout #payment ul.payment_methods li{margin:0 0 12px}

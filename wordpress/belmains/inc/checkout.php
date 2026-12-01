@@ -70,8 +70,10 @@ add_action( 'woocommerce_checkout_after_order_review', function () {
     $returns = belmains_legal_url( 'returns' );
     echo '<ul class="belmains-order-assurances">'
         . '<li>Paiement sécurisé, traité par Revolut</li>'
-        . '<li>Livraison offerte à domicile</li>'
+        . '<li>Livraison offerte*</li>'
         . '<li>14 jours pour changer d’avis' . ( $returns ? ' — <a href="' . esc_url( $returns ) . '">livraison et retours</a>' : '' ) . '</li>'
+        // Same territory as tools/legal-facts.php: the shop sells and ships to France only.
+        . '<li class="is-note">* Livraison offerte en France métropolitaine, Corse comprise. Nous ne livrons pas en Suisse.</li>'
         . '</ul>';
 } );
 
