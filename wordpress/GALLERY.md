@@ -6,6 +6,14 @@ Les liens du menu ordinateur, du menu mobile et des pieds de page utilisent uniq
 
 Les vidéos du dossier `assets/gallery/` sont sélectionnées dans les séries AD3, AD2 et AD6 du lot `BATCH 1 | 11/26` : respectivement découverte, quotidien et rituel. Les originaux Drive restent inchangés ; aucun droit de partage Drive n'est modifié.
 
+## Bulles sur l'accueil
+
+Depuis le thème 0.5.3, les mêmes clips sont aussi présentés sur l'accueil, en troisième section (`template-parts/videos.php`) : après la première présentation dans l'ordre d'origine, après la fiche produit dans l'ordre « fiche produit d'abord ». Chaque clip est une bulle ronde qui ouvre un lecteur unique, avec le son ; rien ne se lance au chargement de la page et la vidéo n'est téléchargée qu'à l'ouverture. Sans JavaScript, la bulle reste un lien vers le fichier MP4.
+
+La liste des clips (fichier, durée, titre, légende) est définie une seule fois dans `belmains_gallery_videos()` et sert à l'accueil comme à la page Galerie. Les vignettes rondes sont des images carrées de 512 px, `assets/gallery/*-bulle.webp`, tirées d'un passage sans sous-titre incrusté de chaque clip. Pour ajouter un clip : déposer le MP4, son affiche `.webp` et sa vignette `-bulle.webp`, puis ajouter une ligne à cette liste.
+
+La page Galerie, ses liens de menu et son contrôle d'accès ne changent pas.
+
 ## Publication
 
 1. Pousser les sources sur `codex/version-3-bordeaux`, puis attendre la validation isolée et le déploiement automatique du thème 0.4.3.

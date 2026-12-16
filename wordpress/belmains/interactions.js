@@ -99,6 +99,20 @@
  });
  on(zoomToggle, 'click', () => { const zoomed = zoomToggle.classList.toggle('is-zoomed'); zoomToggle.setAttribute('aria-label', zoomed ? 'Réduire l’image' : 'Zoomer sur l’image'); });
  $$('[data-info]').forEach(button => on(button, 'click', () => { const content = $$('template[data-info-content]').find(t => t.dataset.infoContent === button.dataset.info); if (!content || !$('#info-dialog')) return; $('#info-title').textContent = content.dataset.title; $('#info-content').replaceChildren(content.content.cloneNode(true)); showDialog($('#info-dialog')); }));
+ const clips = $$('[data-bulle]'), clipDialog = $('#bulles-dialog'), player = $('#bulles-player'); let clipIndex = 0;
+ function clip(index) {
+  clipIndex = (index + clips.length) % clips.length; const link = clips[clipIndex];
+  player.poster = link.dataset.poster || ''; player.src = link.href; player.setAttribute('aria-label', link.dataset.title);
+  $('#bulles-dialog-title').textContent = link.dataset.title; $('#bulles-dialog-description').textContent = link.dataset.description;
+  $('#bulles-dialog-count').textContent = `Vidéo ${clipIndex + 1} sur ${clips.length}`;
+  player.play()?.catch(() => {});
+ }
+ if (clipDialog?.showModal && player) {
+  clips.forEach((link, index) => { link.setAttribute('role', 'button'); on(link, 'click', event => { event.preventDefault(); showDialog(clipDialog); player.focus({ preventScroll: true }); clip(index); }); on(link, 'keydown', event => { if (event.key === ' ') { event.preventDefault(); link.click(); } }); });
+  on($('[data-bulle-prev]'), 'click', () => clip(clipIndex - 1)); on($('[data-bulle-next]'), 'click', () => clip(clipIndex + 1));
+  on($('[data-bulle-cta]'), 'click', () => clipDialog.close());
+  on(clipDialog, 'close', () => { player.pause(); player.removeAttribute('src'); player.load(); });
+ }
  const purchaseForm = $('#belmains-product-form'), purchaseButton = $('#add-to-cart'), feedback = $('#purchase-feedback'); let adding = false;
  on(purchaseForm, 'submit', async event => {
   if (shop.preview || !shop.available) { event.preventDefault(); return; }
@@ -146,7 +160,8 @@
    if (scrollY < 50 && $('.hero-ed-left')) { gsap.from('.hero-ed-left > *', { opacity: 0, y: 20, duration: .85, stagger: .1, ease: 'power2.out' }); if ($('.hero-ed-right')) gsap.from('.hero-ed-right', { opacity: 0, y: 24, duration: 1, delay: .15 }); }
    if ($('.hero-image img')) gsap.fromTo('.hero-image img', { scale: 1.045 }, { scale: 1, yPercent: 1.5, ease: 'none', scrollTrigger: { trigger: '.hero-editorial', start: 'top top', end: 'bottom top', scrub: 1.3 } });
    $$('.iwt-image-tag').forEach(el => gsap.fromTo(el, { scale: 1.06 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el.closest('.iwt-image-wrap') || el, start: 'top bottom', end: 'bottom top', scrub: 1.2 } }));
-   $$('.product-gallery,.promesses-title,.faq-section .section-title,.iwt-image,.iwt-content,.promesse-card,.rich-text__heading').forEach(el => gsap.from(el, { opacity: 0, y: 24, duration: .8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 94%', once: true } }));
+   $$('.bulle-item').forEach((el, i) => gsap.from(el, { opacity: 0, y: 30, scale: .92, duration: .9, delay: i * .12, ease: 'power2.out', scrollTrigger: { trigger: '.bulles-list', start: 'top 90%', once: true } }));
+   $$('.product-gallery,.bulles-header,.promesses-title,.faq-section .section-title,.iwt-image,.iwt-content,.promesse-card,.rich-text__heading').forEach(el => gsap.from(el, { opacity: 0, y: 24, duration: .8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 94%', once: true } }));
   }); document.fonts?.ready.then(() => ScrollTrigger.refresh());
  }
  on($('#motion-toggle'), 'click', () => { reduced = !reduced; animations(); }); on(motionMedia, 'change', () => { reduced = motionMedia.matches; animations(); }); animations();
