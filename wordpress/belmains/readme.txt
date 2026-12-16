@@ -1,4 +1,4 @@
-Belmains — thème WordPress 0.5.3
+Belmains — thème WordPress 0.5.4
 
 Installer le ZIP dans Apparence > Thèmes > Ajouter > Téléverser un thème.
 Activer sur un WordPress de préparation. L’accueil s’affiche automatiquement.
@@ -36,3 +36,6 @@ Un panier rempli n'a plus de page à lui : l'ajout au panier et le lien « Panie
 
 Vidéos en bulles sur l'accueil (0.5.3)
 Les trois clips de la galerie apparaissent en troisième section de l'accueil, sous forme de bulles rondes (template-parts/videos.php). Une bulle ouvre un lecteur unique avec le son, sans lecture automatique au chargement ; ses vignettes carrées sont les fichiers « -bulle.webp » de assets/gallery/. La liste des clips est partagée avec la page Galerie par belmains_gallery_videos(). Les liens « Galerie » des menus et des pieds de page mènent à cette section ; la page Galerie reste accessible par son adresse.
+
+Territoire de la livraison offerte sur la commande (0.5.4)
+Sur la page de commande, la ligne « Livraison offerte* » renvoie à une note placée sous la liste : livraison offerte en France métropolitaine, Corse comprise, pas de livraison en Suisse (inc/checkout.php, woocommerce.css). Le territoire est celui de tools/legal-facts.php.
