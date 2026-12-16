@@ -283,7 +283,7 @@ body{letter-spacing:.15px}
 @media(max-width:600px){.gallery-dialog{padding:12px}.gallery-dialog .dialog-top h2{font-size:18px}.product-thumbs button{flex-basis:60px;width:60px;height:60px;min-width:60px}}
 
 /* Video bubbles: the gallery clips as round previews, third on the landing page, with one shared player. */
-.bulles{position:relative;overflow:hidden;padding:88px 32px 96px;background:var(--ivory);scroll-margin-top:86px}
+.bulles{position:relative;overflow:hidden;padding:88px 32px 96px;background:var(--ivory);scroll-margin-top:-20px}
 .bulles::before,.bulles::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
 .bulles::before{width:440px;height:440px;left:-170px;top:-190px;border:1px solid #bf975659}
 .bulles::after{width:320px;height:320px;right:-110px;bottom:-130px;background:#63182e0a}

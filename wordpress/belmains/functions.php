@@ -87,6 +87,13 @@ function belmains_is_gallery() {
     return $page_id && is_page( $page_id );
 }
 
+/** Where the « Galerie » menu entry leads: the clips on the landing page. Only the gallery page links to itself. */
+function belmains_videos_url() {
+    if ( belmains_is_gallery() ) { return belmains_gallery_url(); }
+    if ( ! belmains_gallery_videos() ) { return ''; }
+    return is_front_page() ? '#videos' : home_url( '/#videos' );
+}
+
 /** The clips shipped in assets/gallery/, shown as bubbles on the landing page and as players on the gallery page. */
 function belmains_gallery_videos() {
     return array(

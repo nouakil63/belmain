@@ -7,7 +7,7 @@ $can_buy = ! $view['preview'] && $product && $product->is_purchasable() && $prod
 $offer = belmains_display_offers();
 $brand = belmains_value( 'brand_name', 'Belmains' );
 $logo = belmains_value( 'brand_logo', array( 'url' => get_theme_file_uri( 'assets/belmains-logo.png' ), 'alt' => $brand ) );
-$gallery_url = belmains_gallery_url();
+$gallery_url = belmains_videos_url();
 $cart_url = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/#fiche-produit' );
 $name = belmains_value( 'product_name', $product ? $product->get_name() : 'Produit' );
 $editorials = belmains_value( 'story_enabled' ) ? belmains_value( 'editorials', array() ) : array();
