@@ -87,6 +87,22 @@ function belmains_is_gallery() {
     return $page_id && is_page( $page_id );
 }
 
+/** Where the « Galerie » menu entry leads: the clips on the landing page. Only the gallery page links to itself. */
+function belmains_videos_url() {
+    if ( belmains_is_gallery() ) { return belmains_gallery_url(); }
+    if ( ! belmains_gallery_videos() ) { return ''; }
+    return is_front_page() ? '#videos' : home_url( '/#videos' );
+}
+
+/** The clips shipped in assets/gallery/, shown as bubbles on the landing page and as players on the gallery page. */
+function belmains_gallery_videos() {
+    return array(
+        array( 'file' => 'belmains-decouverte', 'seconds' => 17, 'title' => 'Le gant en action', 'description' => 'Découvrez le gant Belmains de près, porté sur la main, avec un aperçu de ses commandes.' ),
+        array( 'file' => 'belmains-quotidien', 'seconds' => 43, 'title' => 'Pour les mains qui font tant', 'description' => 'Des gestes du quotidien à la pause sur le canapé : découvrez Belmains, pour soi ou à offrir.' ),
+        array( 'file' => 'belmains-rituel', 'seconds' => 21, 'title' => 'Une attention pour sa maman', 'description' => 'Une idée cadeau pour remercier sa maman et lui offrir un moment de détente.' ),
+    );
+}
+
 add_action( 'wp', function () {
     if ( ! class_exists( 'WooCommerce' ) ) { return; }
     remove_action( 'woocommerce_before_main_content', 'woocommerce_output_content_wrapper', 10 );

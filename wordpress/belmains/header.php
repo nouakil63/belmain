@@ -18,7 +18,7 @@
  <a href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( belmains_value( 'brand_name', 'Belmains' ) . ' — accueil' ); ?>"><?php $logo = belmains_value( 'brand_logo', array( 'url' => get_theme_file_uri( 'assets/belmains-logo.png' ), 'alt' => 'Belmains' ) ); if ( belmains_media_url( $logo ) ) { belmains_image( $logo, '', true ); } else { echo esc_html( belmains_value( 'brand_name', 'Belmains' ) ); } ?></a>
  <nav class="belmains-commerce-nav belmains-site-nav" aria-label="Navigation principale">
   <a href="<?php echo esc_url( home_url( '/' ) ); ?>">Accueil</a>
-  <?php $belmains_gallery_url = belmains_gallery_url(); ?>
+  <?php $belmains_gallery_url = belmains_videos_url(); ?>
   <?php if ( $belmains_gallery_url ) : ?>
   <a href="<?php echo esc_url( $belmains_gallery_url ); ?>"<?php echo belmains_is_gallery() ? ' aria-current="page"' : ''; ?>>Galerie</a>
   <?php endif; ?>
